@@ -1,0 +1,11 @@
+streamlit
+pandas
+openpyxl
+PyMuPDF
+pytest
+python-dotenv
+openai>=1.66
+plotly
+reportlab
+pytesseract
+Pillow
