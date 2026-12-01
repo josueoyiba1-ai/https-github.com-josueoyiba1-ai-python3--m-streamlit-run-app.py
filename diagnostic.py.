@@ -1,0 +1,10 @@
+import streamlit as st
+
+st.set_page_config(
+    page_title="Diagnostic Financial Analytics AI",
+    layout="wide"
+)
+
+st.title("Financial Analytics AI")
+st.success("Streamlit fonctionne correctement.")
+st.write("Test de deploiement reussi.")
