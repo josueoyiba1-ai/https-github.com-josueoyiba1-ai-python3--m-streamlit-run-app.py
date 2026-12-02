@@ -143,10 +143,79 @@ if f:
                     st.error('Corriger les doublons ou le déséquilibre avant analyse.')
                 else:
                     results=analyze(df)
-                    st.subheader('Diagnostic financier — ratios et montants')
-                    latest=results[results.exercice==results.exercice.max()]
-                    for col,indicator in zip(st.columns(4),['ROE','Marge nette','Autonomie financière','Dette financière / EBITDA']):
-                        r=latest[latest.indicateur==indicator].iloc[0]; col.metric(indicator,'N/C' if pd.isna(r.valeur) else f'{r.valeur:.2f} {r.unite}')
+                    
+                    st.subheader("Tableau de bord financier")
+
+                    years = sorted(results["exercice"].unique(), reverse=True)
+
+                    selected_year = st.selectbox(
+                        "Sélectionner un exercice comptable",
+                        years
+                    )
+
+                    latest = results[results.exercice == selected_year]
+
+                    previous_years = [y for y in years if y < selected_year]
+                    previous_year = max(previous_years) if previous_years else None
+
+                    st.caption(f"Vue d'ensemble financière — {selected_year}")
+
+                    def get_value(label, year, raw=False):
+                        if raw:
+                            rows = df[
+                                (df["poste"] == label) &
+                                (df["exercice"] == year)
+                            ]
+                            field = "montant"
+                        else:
+                            rows = results[
+                                (results["indicateur"] == label) &
+                                (results["exercice"] == year)
+                            ]
+                            field = "valeur"
+
+                        if rows.empty or pd.isna(rows.iloc[0][field]):
+                            return None
+
+                        return float(rows.iloc[0][field])
+
+                    kpis = [
+                        ("Chiffre d’affaires", "Chiffre d’affaires", True, ""),
+                        ("EBITDA", "EBITDA", True, ""),
+                        ("Résultat net", "Résultat net", True, ""),
+                        ("ROE", "ROE", False, "%"),
+                        ("Marge nette", "Marge nette", False, "%"),
+                        ("Trésorerie nette", "Trésorerie nette", False, "")
+                    ]
+
+                    for start in range(0, len(kpis), 3):
+                        cols = st.columns(3)
+
+                        for col, item in zip(cols, kpis[start:start+3]):
+                            label, source, raw, unit = item
+
+                            value = get_value(source, selected_year, raw)
+                            old = get_value(source, previous_year, raw) if previous_year is not None else None
+
+                            delta = None
+
+                            if value is not None and old is not None:
+                                if unit == "%":
+                                    delta = f"{value-old:+.2f} pts"
+                                elif old != 0:
+                                    delta = f"{(value-old)/abs(old)*100:+.2f} %"
+
+                            display = "N/C" if value is None else f"{value:,.2f} {unit}".strip()
+
+                            col.metric(
+                                label,
+                                display,
+                                delta=delta,
+                                delta_color="off"
+                            )
+
+                    st.divider()
+                    st.subheader("Indicateurs financiers détaillés")
                     st.dataframe(results,use_container_width=True)
                     choice=st.selectbox('Indicateur à visualiser',results.indicateur.unique())
                     series=results[results.indicateur==choice].dropna(subset=['valeur']).set_index('exercice').valeur
