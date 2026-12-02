@@ -97,7 +97,39 @@ with st.sidebar:
             if st.button('Supprimer',key=f'del{ident}'):
                 history_delete(db,ident); st.rerun()
 st.caption('Extraction et contrôle des états financiers. Montants dans l’unité du document source.')
-f=st.file_uploader('Importer un fichier Excel ou PDF',type=['xlsx','pdf'])
+
+from pathlib import Path
+from io import BytesIO
+
+st.subheader("Votre espace d'analyse")
+
+c1, c2, c3, c4 = st.columns(4)
+
+c1.info("Analyse financière")
+c2.info("Diagnostic IA")
+c3.info("Extraction OCR")
+c4.info("Reporting PDF / Excel")
+
+st.markdown("### Commencer une analyse")
+
+demo_mode = st.checkbox(
+    "Lancer une démonstration avec des données fictives"
+)
+
+f = st.file_uploader(
+    "Importer un fichier Excel ou PDF",
+    type=["xlsx", "pdf"]
+)
+
+if demo_mode and f is None:
+    demo_path = Path(__file__).parent / "demo" / "etats_fictifs.xlsx"
+
+    if demo_path.exists():
+        f = BytesIO(demo_path.read_bytes())
+        f.name = "etats_fictifs.xlsx"
+        st.success("Données de démonstration chargées.")
+    else:
+        st.error("Fichier de démonstration introuvable.")
 if f:
     try:
         df,warnings=extract_pdf(f.getvalue(),ocr=ocr) if f.name.lower().endswith('.pdf') else extract_excel(f.getvalue())
