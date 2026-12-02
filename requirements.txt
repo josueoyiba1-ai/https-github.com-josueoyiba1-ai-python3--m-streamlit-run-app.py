@@ -1,4 +1,5 @@
-streamlit
+streamlit==1.45.1
+pyarrow==19.0.1
 pandas
 openpyxl
 PyMuPDF
