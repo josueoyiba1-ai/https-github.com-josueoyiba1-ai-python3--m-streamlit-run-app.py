@@ -215,6 +215,121 @@ if f:
                             )
 
                     st.divider()
+                    st.subheader("Financial Performance Analytics")
+
+                    def premium_chart(fig):
+                        fig.update_layout(
+                            template="plotly_dark",
+                            paper_bgcolor="#252540",
+                            plot_bgcolor="#252540",
+                            font_color="#F1F5F9",
+                            height=350,
+                            margin=dict(l=25, r=25, t=55, b=25),
+                            showlegend=False
+                        )
+                        st.plotly_chart(
+                            fig,
+                            use_container_width=True
+                        )
+                    col1, col2 = st.columns(2)
+
+                    with col1:
+                        ca = df[
+                        df["poste"] == "Chiffre d’affaires"
+                    ].dropna(subset=["montant"]).sort_values("exercice")
+
+                        if not ca.empty:
+                            fig = px.bar(
+                                ca,
+                                x="exercice",
+                                y="montant",
+                                title="Évolution du chiffre d'affaires",
+                                text_auto=".2f",
+                                color_discrete_sequence=["#8B5CF6"]
+                            )
+                            fig.update_xaxes(type="category")
+                            premium_chart(fig)
+                        else:
+                            st.info("Chiffre d'affaires indisponible.")
+
+                    with col2:
+                        roe = results[
+                            results["indicateur"] == "ROE"
+                        ].dropna(subset=["valeur"]).sort_values("exercice")
+    
+                        if not roe.empty:
+                            fig = px.line(
+                                roe,
+                                x="exercice",
+                                y="valeur",
+                                markers=True,
+                                title="Rentabilité financière — ROE",
+                                color_discrete_sequence=["#2DD4BF"]
+                            )
+                            fig.update_traces(
+                                line=dict(width=4),
+                                marker=dict(size=10)
+                            )
+                            fig.update_xaxes(type="category")
+                            fig.update_yaxes(ticksuffix=" %")
+                            premium_chart(fig)
+                        else:
+                            st.info("ROE indisponible.")
+
+                    col3, col4 = st.columns(2)
+
+                    with col3:
+                        equity = get_value(
+                            "Capitaux propres", selected_year, True
+                        )
+                        assets = get_value(
+                            "Total actif", selected_year, True
+                        )
+    
+                        if (
+                            equity is not None
+                            and assets is not None
+                            and assets > 0
+                            and 0 <= equity <= assets
+                        ):
+                            fig = px.pie(
+                                names=[
+                                    "Capitaux propres",
+                                    "Autres passifs"
+                                ],
+                                values=[equity, assets - equity],
+                                hole=0.65,
+                                title=f"Structure financière — {selected_year}",
+                                color_discrete_sequence=[
+                                    "#2DD4BF", "#8B5CF6"
+                                ]
+                            )
+                            fig.update_traces(
+                                textinfo="label+percent"
+                            )
+                            premium_chart(fig)
+                        else:
+                            st.info("Structure financière indisponible.")
+
+                    with col4:
+                        cash = results[
+                            results["indicateur"] == "Trésorerie nette"
+                        ].dropna(subset=["valeur"]).sort_values("exercice")
+    
+                        if not cash.empty:
+                            fig = px.bar(
+                                cash,
+                                x="exercice",
+                                y="valeur",
+                                title="Évolution de la trésorerie nette",
+                                text_auto=".2f",
+                                color_discrete_sequence=["#2DD4BF"]
+                            )
+                            fig.update_xaxes(type="category")
+                            premium_chart(fig)
+                        else:
+                            st.info("Trésorerie nette indisponible.")
+                    st.divider()                    
                     st.subheader("Indicateurs financiers détaillés")
                     st.dataframe(results,use_container_width=True)
                     choice=st.selectbox('Indicateur à visualiser',results.indicateur.unique())
