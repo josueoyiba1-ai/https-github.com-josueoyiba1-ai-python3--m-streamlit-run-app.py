@@ -328,7 +328,120 @@ if f:
                             fig.update_xaxes(type="category")
                             premium_chart(fig)
                         else:
-                            st.info("Trésorerie nette indisponible.")
+                            st.info("Trésorerie nette indisponible.")      
+                    st.divider()
+                    st.subheader("Financial Health Score")
+                    st.caption(f"Évaluation financière — {selected_year}")
+
+                    def score_ratio(name, low, high, inverse=False):
+                        value = get_value(name, selected_year)
+                        if value is None or pd.isna(value):
+                            return None
+                        score = (value - low) / (high - low)
+                        score = max(0, min(1, score))
+                        return 100 * (1 - score if inverse else score)
+
+                    def average_score(values):
+                        if any(v is None for v in values):
+                            return None
+                        return sum(values) / len(values)
+
+                    dimensions = [
+                        ("Rentabilité", 25, average_score([
+                            score_ratio("ROE", 0, 20),
+                            score_ratio("Marge nette", 0, 15)
+                        ])),
+                        ("Liquidité", 20, average_score([
+                            score_ratio("Liquidité générale", 0.5, 2),
+                            score_ratio("Liquidité réduite", 0.3, 1.2)
+                        ])),
+                        ("Solvabilité", 20,
+                         score_ratio("Autonomie financière", 10, 50)),
+                        ("Endettement", 20, average_score([
+                            score_ratio("Gearing net", 0, 150, True),
+                            score_ratio("Dette financière / EBITDA", 0, 5, True)
+                        ])),
+                        ("Croissance", 15,
+                         score_ratio("Croissance du CA", -10, 20))
+                    ]
+
+                    available = [
+                        (name, weight, score)
+                        for name, weight, score in dimensions
+                        if score is not None
+                    ]
+
+                    coverage = sum(w for _, w, _ in available)
+
+                    if coverage == 100:
+                        health_score = sum(
+                            w * s for _, w, s in available
+                        ) / 100
+
+                        if health_score >= 80:
+                            status = "Excellente santé financière"
+                            color = "#22C55E"
+                        elif health_score >= 65:
+                            status = "Bonne santé financière"
+                            color = "#2DD4BF"
+                        elif health_score >= 50:
+                            status = "Situation financière intermédiaire"
+                            color = "#EAB308"
+                        elif health_score >= 35:
+                            status = "Fragilité financière"
+                            color = "#F97316"
+                        else:
+                            status = "Risque financier élevé"
+                            color = "#EF4444"
+
+                        import plotly.graph_objects as go
+
+                        score_col, detail_col = st.columns(2)
+
+                        with score_col:
+                            fig = go.Figure(go.Indicator(
+                                mode="gauge+number",
+                                value=health_score,
+                                number={"suffix": " / 100"},
+                                gauge={
+                                    "axis": {"range": [0, 100]},
+                                    "bar": {"color": color},
+                                    "bgcolor": "#252540",
+                                    "borderwidth": 0,
+                                    "steps": [
+                                        {"range": [0, 35], "color": "#512C38"},
+                                        {"range": [35, 50], "color": "#61432E"},
+                                        {"range": [50, 65], "color": "#62562E"},
+                                        {"range": [65, 80], "color": "#234E50"},
+                                        {"range": [80, 100], "color": "#24523B"}
+                                    ]
+                                }
+                            ))
+                            premium_chart(fig)
+                            st.markdown(f"**{status}**")
+
+                        with detail_col:
+                            for name, weight, score in dimensions:
+                                st.write(f"{name} — {score:.1f}/100")
+                                st.progress(score / 100)
+
+                    else:
+                        st.warning(
+                            f"Score global non calculable : "
+                            f"couverture des données {coverage}%."
+                        )
+                        for name, weight, score in dimensions:
+                            if score is not None:
+                                st.write(f"{name} — {score:.1f}/100")
+                                st.progress(score / 100)
+                            else:
+                                st.write(f"{name} — Non calculable")
+
+                    st.caption(
+                        "Notation indicative interne, non sectorielle. "
+                        "Ne constitue pas une notation de crédit."
+                    )
+
                     st.divider()                    
                     st.subheader("Indicateurs financiers détaillés")
                     st.dataframe(results,use_container_width=True)
