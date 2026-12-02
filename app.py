@@ -6,9 +6,84 @@ from features import history_save, history_list, history_delete, excel_export, p
 from ai_analysis import generate_report
 from extraction import extract_excel,extract_pdf
 st.set_page_config(page_title='Analyse financière IA',layout='wide')
-st.markdown("""<style>.stApp {background:#f4f6fa;color:#14263d} [data-testid="stSidebar"] {background:#e8edf5} [data-testid="stMetric"] {background:white;border:1px solid #dce3ed;border-top:3px solid #b89a56;padding:16px;border-radius:10px} h1,h2,h3 {color:#14263d}</style>""",unsafe_allow_html=True)
-st.title('Financial Analytics AI')
-st.caption('FINANCE INTELLIGENCE  /  V1.0')
+
+st.markdown("""
+<style>
+.stApp {
+    background: #101024;
+    color: #F1F5F9;
+}
+[data-testid="stSidebar"] {
+    background: #19192F;
+}
+[data-testid="stHeader"] {
+    background: #101024;
+}
+[data-testid="stMetric"] {
+    background: #252540;
+    border: 1px solid #3B3B60;
+    border-top: 3px solid #2DD4BF;
+    border-radius: 14px;
+    padding: 20px;
+}
+.stButton > button,
+.stDownloadButton > button {
+    background: #7C3AED;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+}
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: #6D28D9;
+    color: white;
+}
+[data-testid="stFileUploaderDropzone"] {
+    background: #252540;
+    border: 1px dashed #8B5CF6;
+    border-radius: 14px;
+}
+h1, h2, h3 {
+    color: #F1F5F9 !important;
+}
+.fintech-hero {
+    background: linear-gradient(120deg, #252540, #4C1D95);
+    border: 1px solid #8B5CF6;
+    border-radius: 20px;
+    padding: 35px;
+    margin-bottom: 30px;
+}
+.fintech-label {
+    color: #2DD4BF;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+.fintech-title {
+    color: #FFFFFF;
+    font-size: 42px;
+    font-weight: 800;
+    margin: 12px 0;
+}
+.fintech-subtitle {
+    color: #D8C8FF;
+    font-size: 16px;
+}
+</style>
+
+<div class="fintech-hero">
+    <div class="fintech-label">
+        FINTECH INTELLIGENCE / V2.0
+    </div>
+    <div class="fintech-title">
+        Financial Analytics AI
+    </div>
+    <div class="fintech-subtitle">
+        Analyse financière intelligente · Automatisation · Reporting
+    </div>
+</div>
+""", unsafe_allow_html=True)
 db=os.getenv('FINANCE_DB','analyses.sqlite3')
 history_enabled=os.getenv('FINANCE_ENABLE_HISTORY','0')=='1'
 with st.sidebar:
